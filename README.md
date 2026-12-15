@@ -1,5 +1,8 @@
 # Unshroud
 
+[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue.svg)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/unshroud/unshroud)](https://github.com/unshroud/unshroud/releases)
+
 A concolic execution and deobfuscation engine for x86-64 Windows code, built for obfuscated binaries: mixed
 Boolean-arithmetic (MBA) expressions, opaque predicates, virtualization-based protection and mutated code.
 
@@ -196,6 +199,8 @@ runs (`winenv.py`, `winapi.py`, `explore_env.py`), exception and trap checks, co
 ## Limits
 
 - x86-64 only, PE images only, and it builds and runs only on Windows.
+- Not a sandbox: concrete code of the analyzed image runs natively on the host CPU. Analyze untrusted samples
+  inside a virtual machine (see `SECURITY.md`).
 - x87 floating point is not implemented (paths that reach it end there).
 - `int 2e` is modelled as an access violation; real hardware takes the legacy system-call gate.
 - User mode only. The Windows process is emulated: the machine's real system DLLs are mapped (relocated, with
