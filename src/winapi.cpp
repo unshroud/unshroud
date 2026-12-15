@@ -70,13 +70,14 @@ unsigned ctype1(unsigned c) {
 }
 }  // namespace
 
-#define API(n) model(#n, [this](Api& a)
+#define API(n) model(#n, [](Api& a)
+#define APIM(n) model(#n, [this](Api& a)   // a model that uses the process state (modules, threads, ...)
 
 void WinEnv::defaults() {
   // ---------------------------------------------------------------------------------------------- modules
-  API(GetModuleHandleW) { const u64 p = a.arg(0); if (p < 0x10000) return a.ret(handleOf(a.E, nullptr)); const std::string n = a.text(p, a.wide); a.ret(handleOf(a.E, &n)); });
+  APIM(GetModuleHandleW) { const u64 p = a.arg(0); if (p < 0x10000) return a.ret(handleOf(a.E, nullptr)); const std::string n = a.text(p, a.wide); a.ret(handleOf(a.E, &n)); });
   alias("GetModuleHandleA", "GetModuleHandleW");
-  API(GetModuleHandleExW) {
+  APIM(GetModuleHandleExW) {
     const u64 flags = a.arg(0), name = a.arg(1), out = a.arg(2); u64 h;
     if (flags & 4) { WinModule* m = moduleAt(name); h = m ? m->base : 0; }
     else if (name < 0x10000) h = handleOf(a.E, nullptr);
@@ -84,22 +85,22 @@ void WinEnv::defaults() {
     a.putq(out, h); a.ret(h ? 1 : 0);
   });
   alias("GetModuleHandleExA", "GetModuleHandleExW");
-  API(LoadLibraryW) { const std::string n = a.text(a.arg(0), a.wide); WinModule* m = n.empty() ? nullptr : load(a.E, n); a.ret(m ? m->base : 0); });
+  APIM(LoadLibraryW) { const std::string n = a.text(a.arg(0), a.wide); WinModule* m = n.empty() ? nullptr : load(a.E, n); a.ret(m ? m->base : 0); });
   for (const char* n : {"LoadLibraryA", "LoadLibraryExA", "LoadLibraryExW"}) alias(n, "LoadLibraryW");
-  API(GetProcAddress) {
+  APIM(GetProcAddress) {
     const u64 h = a.arg(0), n = a.arg(1); WinModule* m = moduleAt(h);
     if (!m || n < 0x10000) return a.ret(0);
     a.ret(resolve(a.E, m->name, a.text(n, false)));
   });
-  API(LdrLoadDll) { std::string n; WinModule* m = a.ustring(a.arg(2), n) ? load(a.E, n) : nullptr; if (m) a.putq(a.arg(3), m->base); a.ret(m ? 0 : 0xC0000135); });
-  API(LdrGetDllHandle) { std::string n; const u64 h = a.ustring(a.arg(2), n) ? handleOf(a.E, &n) : 0; if (h) a.putq(a.arg(3), h); a.ret(h ? 0 : 0xC0000135); });
-  API(LdrGetProcedureAddress) {
+  APIM(LdrLoadDll) { std::string n; WinModule* m = a.ustring(a.arg(2), n) ? load(a.E, n) : nullptr; if (m) a.putq(a.arg(3), m->base); a.ret(m ? 0 : 0xC0000135); });
+  APIM(LdrGetDllHandle) { std::string n; const u64 h = a.ustring(a.arg(2), n) ? handleOf(a.E, &n) : 0; if (h) a.putq(a.arg(3), h); a.ret(h ? 0 : 0xC0000135); });
+  APIM(LdrGetProcedureAddress) {
     WinModule* m = moduleAt(a.arg(0)); std::string n; const u64 p = m && a.astring(a.arg(1), n) ? resolve(a.E, m->name, n) : 0;
     if (p) a.putq(a.arg(3), p);
     a.ret(p ? 0 : 0xC0000139);
   });
   for (const char* n : {"LdrGetProcedureAddressForCaller", "LdrGetProcedureAddressEx"}) alias(n, "LdrGetProcedureAddress");
-  API(GetModuleFileNameW) {
+  APIM(GetModuleFileNameW) {
     const u64 h = a.arg(0), buf = a.arg(1), size = a.arg(2) & 0xffffffff; WinModule* m = h ? moduleAt(h) : host;
     const std::string path = !m ? "" : m->sample ? "C:\\Users\\user\\" + m->name : m->path;
     const u64 n = std::min<u64>(path.size(), size ? size - 1 : 0);
@@ -147,7 +148,7 @@ void WinEnv::defaults() {
   });
   API(_msize) { a.ret(blockSize(a, a.arg(0))); });
   alias("_malloc_base", "malloc");
-  model("LocalAlloc", [this](Api& a) { if (!fits(a, a.argv(1))) return a.ret(0); a.ret(heapBlock(a, a.arg(1))); });
+  model("LocalAlloc", [](Api& a) { if (!fits(a, a.argv(1))) return a.ret(0); a.ret(heapBlock(a, a.arg(1))); });
   alias("GlobalAlloc", "LocalAlloc");
   alias("_calloc_base", "calloc"); alias("_realloc_base", "realloc");
   API(GetProcessHeap) { a.ret(HEAP_HANDLE); });
@@ -219,10 +220,10 @@ void WinEnv::defaults() {
     a.ret(0);
   });
   alias("ZwQueryInformationProcess", "NtQueryInformationProcess");
-  API(IsProcessorFeaturePresent) { const u64 f = a.arg(0) & 0xffffffff; a.ret(f < 64 && features[f] ? 1 : 0); });
-  API(GetCommandLineW) { a.ret(commandW); });
-  API(GetCommandLineA) { a.ret(commandA); });
-  API(GetEnvironmentStringsW) { a.ret(environmentW); });
+  APIM(IsProcessorFeaturePresent) { const u64 f = a.arg(0) & 0xffffffff; a.ret(f < 64 && features[f] ? 1 : 0); });
+  APIM(GetCommandLineW) { a.ret(commandW); });
+  APIM(GetCommandLineA) { a.ret(commandA); });
+  APIM(GetEnvironmentStringsW) { a.ret(environmentW); });
   API(FreeEnvironmentStringsW) { a.ret(1); });
   model("Ok1", [](Api& a) { a.ret(1); });
   model("Zero", [](Api& a) { a.ret(0); });
@@ -278,21 +279,21 @@ void WinEnv::defaults() {
   API(GetSystemTimeAsFileTime) { advance(a, 100); a.putq(a.arg(0), a.q(KUSER + 0x14)); a.ret(0); });
   alias("GetSystemTimePreciseAsFileTime", "GetSystemTimeAsFileTime");
   API(NtQuerySystemTime) { advance(a, 100); a.putq(a.arg(0), a.q(KUSER + 0x14)); a.ret(0); });
-  API(Sleep) { advance(a, std::max<u64>(1, a.arg(0) & 0xffffffff) * 10000); a.ret(0); yield(a); });
+  APIM(Sleep) { advance(a, std::max<u64>(1, a.arg(0) & 0xffffffff) * 10000); a.ret(0); yield(a); });
   alias("SleepEx", "Sleep");
-  API(NtDelayExecution) { const u64 p = a.arg(1); const i64 t = p >= 0x10000 ? (i64)a.q(p) : 0; advance(a, t < 0 ? (u64)-t : 10000); a.ret(0); yield(a); });
+  APIM(NtDelayExecution) { const u64 p = a.arg(1); const i64 t = p >= 0x10000 ? (i64)a.q(p) : 0; advance(a, t < 0 ? (u64)-t : 10000); a.ret(0); yield(a); });
   alias("ZwDelayExecution", "NtDelayExecution");
-  API(SleepConditionVariableSRW) { advance(a, 10000); a.ret(1); yield(a); });
+  APIM(SleepConditionVariableSRW) { advance(a, 10000); a.ret(1); yield(a); });
   alias("SleepConditionVariableCS", "SleepConditionVariableSRW");
   // ---------------------------------------------------------------------------------------------- system
-  API(GetVersion) { a.ret(((u64)(verBuild & 0x7fff) << 16) | (verMinor << 8) | verMajor); });
-  API(GetVersionExW) {
+  APIM(GetVersion) { a.ret(((u64)(verBuild & 0x7fff) << 16) | (verMinor << 8) | verMajor); });
+  APIM(GetVersionExW) {
     const u64 p = a.arg(0);
     a.putd(p + 4, verMajor); a.putd(p + 8, verMinor); a.putd(p + 12, verBuild); a.putd(p + 16, 2);
     a.ret(a.name == "RtlGetVersion" ? 0 : 1);
   });
   alias("GetVersionExA", "GetVersionExW"); alias("RtlGetVersion", "GetVersionExW");
-  API(RtlGetNtVersionNumbers) { a.putd(a.arg(0), verMajor); a.putd(a.arg(1), verMinor); a.putd(a.arg(2), verBuild | 0xf0000000u); a.ret(0); });
+  APIM(RtlGetNtVersionNumbers) { a.putd(a.arg(0), verMajor); a.putd(a.arg(1), verMinor); a.putd(a.arg(2), verBuild | 0xf0000000u); a.ret(0); });
   auto dir = [](Api& a, const std::string& s, u64 buf, u64 size) {
     if (size <= s.size()) return a.ret(s.size() + 1);
     for (size_t i = 0; i <= s.size(); i++) { const u16 c = i < s.size() ? (u8)s[i] : 0; a.put(buf + i * (a.wide ? 2 : 1), &c, a.wide ? 2 : 1); }
@@ -302,7 +303,7 @@ void WinEnv::defaults() {
   model("GetWindowsDirectoryW", [this, dir](Api& a) { dir(a, rootDir, a.arg(0), a.arg(1) & 0xffffffff); });
   model("GetCurrentDirectoryW", [dir](Api& a) { dir(a, "C:\\Users\\user", a.arg(1), a.arg(0) & 0xffffffff); });
   alias("GetSystemDirectoryA", "GetSystemDirectoryW"); alias("GetWindowsDirectoryA", "GetWindowsDirectoryW"); alias("GetCurrentDirectoryA", "GetCurrentDirectoryW");
-  API(GetEnvironmentVariableW) {
+  APIM(GetEnvironmentVariableW) {
     std::string want = a.text(a.arg(0), a.wide); for (char& c : want) if (c >= 'a' && c <= 'z') c -= 32;
     for (u64 p = environmentW; p && a.h(p);) {
       const std::string v = a.text(p, true, 4096); const size_t eq = v.find('=', 1);
