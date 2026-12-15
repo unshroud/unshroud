@@ -1,0 +1,66 @@
+name: build and test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bitwuzla cache key
+        id: bz
+        shell: bash
+        run: echo "key=bitwuzla-$(git -C deps/bitwuzla rev-parse HEAD)-${{ hashFiles('deps/build_bitwuzla.sh') }}" >> "$GITHUB_OUTPUT"
+
+      - name: Bitwuzla cache
+        id: bzcache
+        uses: actions/cache@v4
+        with:
+          path: deps/bitwuzla-install
+          key: ${{ steps.bz.outputs.key }}
+
+      - name: MSYS2 packages for the Bitwuzla build
+        if: steps.bzcache.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          release: false
+          update: true
+          install: >-
+            git
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-gmp
+            mingw-w64-ucrt-x86_64-mpfr
+
+      - name: Tools
+        shell: bash
+        run: |
+          python -m pip install --disable-pip-version-check ninja
+          (clang-cl --version || "/c/Program Files/LLVM/bin/clang-cl.exe" --version) | head -1
+          ninja --version
+
+      - name: Build
+        shell: cmd
+        run: build.bat
+
+      - name: Test
+        shell: bash
+        run: ./test.sh
