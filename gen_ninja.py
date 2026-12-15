@@ -3,9 +3,9 @@ import glob, os, shutil, sys, sysconfig
 ROOT = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, "/")
 # configuration through the environment:
 #   UNSHROUD_CLANG_CL  clang-cl.exe (default: the one on PATH, else C:/Program Files/LLVM/bin/clang-cl.exe)
-#   BITWUZLA_DIR   a Bitwuzla install (include/, lib/bitwuzla.lib, bin/*.dll); default deps/bitwuzla-install (build.bat builds it)
+#   BITWUZLA_DIR       a Bitwuzla install (include/, lib/bitwuzla.lib, bin/*.dll); default deps/bitwuzla-install (build.bat builds it)
 #   UNSHROUD_PYTHON    a Python install to build the unshroud.pyd module against (default: the Python running this script;
-#                  UNSHROUD_PYTHON=none skips the module); UNSHROUD_PYLIB overrides its python3XY.lib
+#                      UNSHROUD_PYTHON=none skips the module); UNSHROUD_PYLIB overrides its python3XY.lib
 #   UNSHROUD_OPT       optimization flags (default /O2 ... -march=native)
 CL = os.environ.get("UNSHROUD_CLANG_CL") or shutil.which("clang-cl") or "C:/Program Files/LLVM/bin/clang-cl.exe"
 CL = CL.replace(os.sep, "/")
