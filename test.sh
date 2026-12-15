@@ -3,6 +3,9 @@
 #   ./test.sh [quick]      quick: unit tests and the CPU comparisons only (about a minute)
 cd "$(dirname "$0")" || exit 1
 B=build
+for t in t_expr t_simp t_mod t_smc t_native t_diff unshroud_explore; do
+  [ -f "$B/$t.exe" ] || { echo "missing $B/$t.exe: run build.bat first"; exit 1; }
+done
 export UNSHROUD_MEM_MB=${UNSHROUD_MEM_MB:-3000}
 fails=0
 ok() { if [ "$1" = 0 ]; then echo "ok    $2"; else echo "FAIL  $2"; fails=$((fails + 1)); fi; }
@@ -18,6 +21,7 @@ for d in bench/suites/mba/mba.dll bench/suites/vm/vm.dll bench/suites/mut/mut.dl
 done
 [ "$1" = quick ] && { echo "$fails failed"; exit $fails; }
 # Windows exception dispatch and trap / anti-debug instructions against the native run of the same DLL
+[ -f "$B/unshroud.pyd" ] || echo "note  $B/unshroud.pyd is missing (gen_ninja.py skips it without Python's headers and import library, see UNSHROUD_PYLIB): exc_check and trap_check will fail"
 for d in bench/exc/exc_clang.dll bench/exc/exc_msvc.dll; do
   o=$(python -I py/exc_check.py $d --explore 0 2>&1 | grep "results compared" | tail -1); echo "$o" | grep -q ", 0 differ"; ok $? "exc_check: $o"
 done
