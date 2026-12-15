@@ -46,7 +46,11 @@ static std::string esc(const std::string& s) {
 
 int main(int argc, char** argv) {
   unshroud::limitMemory();
-  if (argc < 3) { printf("usage: unshroud_explore <pe> [--time S] [--max N] [--py] [--no-addr] rva:nargs ...\n"); return 1; }
+  if (argc < 3) {
+    printf("usage: unshroud_explore <pe> [--time S] [--max N] [--paths] [--init] [--no-uc] [--no-env] [--no-havoc] [--py] [--no-addr]\n"
+           "                        rva[:nargs] ...   (rva in hex, nargs defaults to 4)\n");
+    return 1;
+  }
   std::string pe = argv[1]; ExploreConfig cfg; bool py = false, simplify = true; u64 seedv = 0;
   int verifyMs = -1;
   bool freeRegs = false;            // every other register is an unknown too (what the caller left there), not a fixed value
