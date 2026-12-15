@@ -107,9 +107,10 @@ int main(int argc, char** argv) {
     if (jf) fprintf(jf, "{\"line\":%zu,\"in\":%u,\"out\":%u,\"gt\":%u,\"solved\":%d,\"zero\":%d,\"zeroExact\":%d,\"exact\":%d,\"wrong\":%d,\"t\":%.5f,\"tz\":%.5f%s}\n", lineno, nIn, nOut, nGt, (int)solved, (int)zero, (int)zeroExact, (int)exact, (int)wrong, dt, dz, wexpr ? (",\"r\":\"" + X.str(r, 1 << 30) + "\"").c_str() : "");
   }
   if (jf) fclose(jf);
-  printf("%s: %zu expressions  solved(size<=truth) %llu (%.1f%%)  zero(e-gt=0) %llu (%.1f%%)  zero proved %llu (%.1f%%)  result proved %llu (%.1f%%)  wrong %llu  parse errors %llu  nodes in %.1f out %.1f truth %.1f  time total %.2fs max %.3fs\n",
+  printf("%s: %zu expressions  solved(size<=truth) %llu (%.1f%%)  zero(e-gt=0) %llu (%.1f%%)  zero proved %llu (%.1f%%)  result proved %llu (%.1f%%)  smaller than input %llu (%.1f%%)  wrong %llu  parse errors %llu  nodes in %.1f out %.1f truth %.1f  time total %.2fs max %.3fs\n",
          argv[1], done, (unsigned long long)nSolved, 100.0 * nSolved / std::max<size_t>(1, done), (unsigned long long)nZero, 100.0 * nZero / std::max<size_t>(1, done),
          (unsigned long long)nZeroExact, 100.0 * nZeroExact / std::max<size_t>(1, done), (unsigned long long)nExact, 100.0 * nExact / std::max<size_t>(1, done),
+         (unsigned long long)nSmaller, 100.0 * nSmaller / std::max<size_t>(1, done),
          (unsigned long long)nWrong, (unsigned long long)nBad, (double)sumIn / std::max<size_t>(1, done), (double)sumOut / std::max<size_t>(1, done), (double)sumGt / std::max<size_t>(1, done), tAll, tMax);
   return 0;
 }
