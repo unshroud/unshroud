@@ -205,6 +205,7 @@ runs (`winenv.py`, `winapi.py`, `explore_env.py`), exception and trap checks, co
 
 ## License
 
-Unshroud Research License: free for research and non-commercial use with credit to Unshroud; revocable by the
-copyright holder. See `LICENSE` and `NOTICE`. Third-party components keep their own licenses, see
+GNU General Public License version 3 only (GPL-3.0-only), see `LICENSE`. Modified versions that are distributed must
+be released under the same license with their source. Under section 7(b) of the license, copies and derived works
+must keep the attribution "Unshroud by unshroud (https://github.com/unshroud/unshroud)", see `NOTICE`. Third-party components keep their own licenses, see
 `THIRD_PARTY_NOTICES.md`.

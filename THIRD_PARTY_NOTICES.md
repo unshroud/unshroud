@@ -1,6 +1,6 @@
 # Third-party software
 
-Unshroud itself is licensed under the Unshroud Research License (`LICENSE`). It uses the following third-party code, included
+Unshroud itself is licensed under the GNU General Public License version 3 only (`LICENSE`). It uses the following third-party code, included
 as git submodules pinned to fixed commits; each keeps its own license (the full text is in the submodule):
 
 | Component | Submodule | Commit | License | Copyright |
