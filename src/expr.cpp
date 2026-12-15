@@ -812,7 +812,7 @@ u32 Ctx::extract(u32 a, unsigned lo, unsigned w) {
       else r = concat(extract(x.a, 0, lo + w - s), cst(0, s - lo));
     } else if (!deep && lo >= 32 && isC(x.b) && n[x.a].op == O_ZEXT && n[x.a].lo <= 32) {
       // (zext(y) * M) >> (N + s): a division of y by a constant
-      unsigned N = n[x.a].lo; u64 hi; _umul128(maskOf(N), cv(x.b), &hi);
+      unsigned N = n[x.a].lo; u64 hi; (void)_umul128(maskOf(N), cv(x.b), &hi);   // only the high half: does the product overflow?
       if (!hi && lo >= N) { u32 q = magicDiv(n[x.a].a, cv(x.b), N, lo - N); if (q) r = extract(zext(q, wa), 0, w); }
     }
     if (!r && !deep && small && lo == 0) r = mul(extract(x.a, 0, w), extract(x.b, 0, w));
