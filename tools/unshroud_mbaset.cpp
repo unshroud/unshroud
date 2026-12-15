@@ -1,7 +1,8 @@
 // MBA simplifier on public data sets: lines "expression,groundtruth[,...]" in infix syntax (+ - * & | ^ ~ << and unary -,
 // variables: letters, numbers decimal or 0x). Per line: nodes before / after / of the ground truth, exact (proved) or tested,
 // the GAMBA criterion (expression - groundtruth simplifies to 0), a check of the result on random inputs.
-//   unshroud_mbaset <file> [--limit N] [--skip N] [--width W] [--budget S] [--jsonl FILE] [--show] [--step K]
+//   unshroud_mbaset <file> [--limit N] [--skip N] [--step K] [--width W] [--budget S] [--jsonl FILE] [--expr] [--show] [--raw]
+//   --expr: each result expression in the jsonl too; --raw: no simplification (what the constructors alone give)
 #include "../src/util.hpp"
 #include "../src/mba.hpp"
 #include "../src/solver.hpp"
@@ -48,7 +49,11 @@ u64 rnd(u64& s) { s += 0x9E3779B97F4A7C15ull; u64 z = s; z = (z ^ (z >> 30)) * 0
 
 int main(int argc, char** argv) {
   unshroud::limitMemory();
-  if (argc < 2) { printf("usage: unshroud_mbaset <file> [--limit N] [--skip N] [--width W] [--budget S] [--jsonl FILE] [--show] [--step K]\n"); return 1; }
+  if (argc < 2) {
+    printf("usage: unshroud_mbaset <file> [--limit N] [--skip N] [--step K] [--width W] [--budget S] [--jsonl FILE] [--expr] [--show] [--raw]\n"
+           "  --expr  each result expression in the jsonl too    --raw  no simplification (what the constructors alone give)\n");
+    return 1;
+  }
   size_t limit = ~(size_t)0, skip = 0, step = 1; unsigned w = 64; double budget = 1.0; const char* jsonl = nullptr; bool show = false; bool raw = false; bool wexpr = false;
   for (int i = 2; i < argc; i++) {
     if (!strcmp(argv[i], "--limit") && i + 1 < argc) limit = strtoull(argv[++i], nullptr, 0);
