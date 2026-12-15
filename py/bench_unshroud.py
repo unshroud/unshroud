@@ -24,6 +24,7 @@ ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--extra", default="")
 ap.add_argument("--exe", default=os.path.join(HERE, "..", "build", "unshroud_explore.exe"))
 a = ap.parse_args()
+a.exe = os.path.abspath(a.exe)   # CreateProcess cannot start a relative path written with forward slashes (test.sh passes one)
 
 suite_path = os.path.abspath(a.suite)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(suite_path))), "gen"))
