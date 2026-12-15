@@ -314,7 +314,7 @@ struct Exc {
   // The CONTEXT is captured from the engine as it is (the caller sets rip / rsp to what the record must say first).
   u64 open(u64 sp, u32 code, u32 flags, u64 address, u32 origin, bool soft, u32 kind, u64 recGiven = 0, bool rf = false) {
     const u64 K = (sp & ~15ull) - K_SIZE, D = K - D_SIZE, rec = recGiven ? recGiven : K + K_REC;
-    zero(D, D_SIZE + K_SIZE);
+    zero(D, u64(D_SIZE) + K_SIZE);
     E.dbStatus |= E.dbHeld; E.dbHeld = 0;          // (a #DB mov ss held back past an instruction which raised this: its DR6)
     capture(K, 0x10001f, rf);
     // the kernel enters the dispatcher with TF and DF clear (the CONTEXT keeps them) and no single step pending; DR6 is
