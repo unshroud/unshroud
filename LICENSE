@@ -1,0 +1,25 @@
+Unshroud Research License
+
+Copyright (c) 2026 unshroud (https://github.com/unshroud)
+
+Permission is granted, free of charge, to any person obtaining a copy of this software and its documentation
+(the "Software") to use, copy, study and modify the Software for research, education and personal,
+non-commercial purposes, subject to the following conditions:
+
+1. Credit. Every copy or substantial portion of the Software, and every modified version, must keep this license
+   and the copyright notice above. Any publication, tool, write-up or project that uses or builds on the Software
+   must credit "Unshroud" with a link to the original repository, https://github.com/unshroud/unshroud.
+
+2. Non-commercial. The Software, or anything derived from it, may not be sold, licensed for a fee, or used to
+   provide a paid product or service without written permission from the copyright holder.
+
+3. Revocation. The copyright holder may revoke this license at any time, for any reason, by notice in the original
+   repository or by removing it. Once revoked, no new copies may be made or shared, and anyone holding a copy must
+   stop using and distributing it on request from the copyright holder.
+
+4. Third-party components listed in THIRD_PARTY_NOTICES.md remain under their own licenses.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
+THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
