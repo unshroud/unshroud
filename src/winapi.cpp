@@ -163,10 +163,10 @@ void WinEnv::defaults() {
     u32 state = 0x10000, protect = 1, type = 0, aprot = 0;
     if (WinModule* m = moduleAt(addr)) {
       const u64 nt = m->base + a.d(m->base + 0x3c), sec = nt + 0x18 + a.h(nt + 0x14); const unsigned ns = a.h(nt + 6);
-      u64 lo = m->base, hi = m->base + 0x1000; protect = 2;
+      u64 hi = m->base + 0x1000; protect = 2;
       for (unsigned i = 0; i < ns && i < 96; i++) {
         const u64 va = m->base + a.d(sec + 40 * i + 12), vs = (std::max(a.d(sec + 40 * i + 8), a.d(sec + 40 * i + 16)) + 0xfffull) & ~0xfffull; const u32 ch = a.d(sec + 40 * i + 36);
-        if (addr >= va && addr < va + vs) { lo = va; hi = va + vs; protect = (ch & 0x20000000) ? ((ch & 0x80000000) ? 0x40 : 0x20) : (ch & 0x80000000) ? 0x04 : 0x02; }
+        if (addr >= va && addr < va + vs) { hi = va + vs; protect = (ch & 0x20000000) ? ((ch & 0x80000000) ? 0x40 : 0x20) : (ch & 0x80000000) ? 0x04 : 0x02; }
       }
       mbi[1] = m->base; mbi[3] = hi - (addr & ~0xfffull); state = 0x1000; type = 0x1000000; aprot = 0x80;
     } else if (addr >= 0x10000 && a.E.isMapped(addr)) {
