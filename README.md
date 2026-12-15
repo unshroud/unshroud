@@ -7,6 +7,65 @@ Unshroud runs a function of a PE image with symbolic inputs, simplifies what the
 by solving branch conditions. It is written from scratch in C++20 for one architecture (x86-64) and one platform
 (Windows), and trades generality for speed and resolution on that target.
 
+## Why it matters
+
+Obfuscation is everywhere in Windows software. Commercial protectors virtualize code, malware loaders and packers
+mutate it on every build, anti-tamper and anti-cheat systems hide their checks, and compiler-level obfuscators spread
+mixed Boolean-arithmetic through every computation. The usual tools (disassemblers, decompilers, debuggers) show the
+instructions, not what they compute: a plain `x + y` becomes forty instructions of `and`, `xor` and multiplication; a
+branch that can never be taken looks as real as one that can; a virtual machine hides the whole program behind a
+handler loop. Undoing that by hand costs days per function, and the next build undoes the work.
+
+Unshroud goes after the meaning instead of the bytes. It executes the code with symbolic inputs, so what comes out is
+what the function actually does: expressions simplified back to what the author wrote, branches proved dead or live,
+and paths reached by solving the conditions that guard them. Obfuscation changes the bytes from build to build, but
+it cannot change what the code computes, and that is what Unshroud recovers.
+
+### Where it is useful
+
+- **Malware analysis and incident response**: recover the real logic of obfuscated loaders, string and configuration
+  decryptors, API hashing and anti-analysis checks. Each function is explored on its own inside an emulated Windows
+  process, with models standing in for the system DLLs, so the analyst picks exactly which code to study instead of
+  running the whole program and watching what happens.
+- **Detection engineering**: detections written against obfuscated bytes break whenever a mutating protector rebuilds
+  the sample. The recovered semantics (the real constants, the simplified expressions, the live paths) stay the same
+  across builds, which makes them sturdier ground for detections and for clustering samples into families.
+- **Vulnerability research on protected software**: path exploration gets past opaque predicates and input checks
+  to the code behind them, and gives the inputs that reach it.
+- **Software protection and anti-tamper research**: protector authors and red teams can measure how much of their
+  transformation an automated attacker undoes. The bundled suites (MBA, opaque predicates, VM-based protection,
+  mutation) have exact ground truth, so they work as a ready-made yardstick for a protection's strength.
+- **Research and teaching**: MBA simplification, concolic execution and SMT solving in one C++20 codebase, a Python
+  module to script all of it, and benchmarks anyone can reproduce against the public GAMBA data sets and Triton.
+
+### Where it fits
+
+General-purpose frameworks such as [angr](https://github.com/angr/angr), [Triton](https://github.com/JonathanSalwan/Triton)
+and [Miasm](https://github.com/cea-sec/miasm) cover many architectures and formats. Dedicated MBA simplifiers such
+as [SiMBA](https://github.com/DenuvoSoftwareSolutions/SiMBA) and [GAMBA](https://github.com/DenuvoSoftwareSolutions/GAMBA)
+work on expressions that someone has already pulled out of the code. Unshroud brings the two halves together for one
+target, x86-64 Windows. It takes code straight from a PE image, runs everything concrete natively on the CPU for
+speed, and models the parts of the Windows process that obfuscated code leans on: SEH and vectored exceptions,
+traps, debug registers and direct system calls.
+
+The depth pays off in the numbers below. On the seven public GAMBA data sets, Unshroud solves 87% to 100% of the
+expressions per set, where Triton solves 2% to 99.8%. Unshroud also proves every one of all 41,000 expressions
+equal to its ground truth, with no wrong result, and the 6,000-expression comparison took it 30 seconds against
+about 3.4 hours of CPU time for Triton.
+
+### Potential
+
+The engine is built as a foundation, and several directions follow from what is already in it:
+
+- **Devirtualization at scale**: the explorer already resolves every output of the bundled VM-protected suite. The
+  same machinery points at lifting whole virtualized functions back to their native logic.
+- **Analyst tool integration**: through the Python module, plugins for IDA, Ghidra or Binary Ninja can pass a
+  function to Unshroud and annotate the result in place: simplified expressions, dead branches, resolved targets.
+- **Automated triage pipelines**: the explorer emits JSON lines, so batches of samples can be explored
+  unattended and their recovered semantics compared, indexed and diffed across builds.
+- **A shared benchmark for the field**: the suites and the scoring scripts give obfuscation and deobfuscation research
+  one common, reproducible measure, so claims can be checked instead of taken on trust.
+
 ## What is in it
 
 - **Expressions**: a hash-consed 64-bit expression DAG whose constructors normalize as they build (linear, xor and
