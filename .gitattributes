@@ -1,0 +1,12 @@
+# Shell scripts keep LF on Windows checkouts (Git for Windows defaults to core.autocrlf=true, and a CR breaks sh)
+*.sh text eol=lf
+
+# Binary test inputs and build outputs: never normalize line endings or diff as text
+*.dll binary
+*.exe binary
+*.lib binary
+*.pyd binary
+*.obj binary
+*.pdb binary
+*.exp binary
+*.bin binary
